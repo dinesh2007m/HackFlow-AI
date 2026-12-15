@@ -102,8 +102,10 @@ def tour(p,base):
         button("Add captured questions")
         top()
         capture("14-template")
+        assert field("Template name").input_value()=="Campus registration"
         button("Save template")
         dialog.wait_for(state="hidden")
+        page.get_by_text("Campus registration",exact=True).first.wait_for()
         select()
         field("College form").select_option(label="Campus registration")
         capture("15-link")

@@ -105,7 +105,7 @@ export async function api(url,method="GET",data=null,as="json"){
  return as==="blob"?res.blob():as==="text"?res.text():res.json();
 }
 export const save=(kind,data,old=null)=>api("/api/records/"+kind+(old?"/"+old.id:""),old?"PUT":"POST",old?{...data,rev:old.rev}:data);
-export async function finish(message="Saved"){close();await hooks.refresh();notify(message)}
+export async function finish(message="Saved"){await hooks.refresh();close();notify(message)}
 export function confirmAction(title,text,label,work){modal(title,note(text),async()=>{await work()},label)}
 export async function clipboard(value){try{await navigator.clipboard.writeText(value);notify("Copied to clipboard")}catch{modal("Copy text",area("copy","Select and copy",value,"readonly"))}}
 export function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)}
