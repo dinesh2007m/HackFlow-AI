@@ -6,6 +6,10 @@ A student who registers for a hackathon may still need a college form, permissio
 
 DINESH M (team leader), SAKTHIVEL V and Gowtham J · Bannari Amman Institute of Technology
 
+[Public source](https://github.com/dinesh2007m/HackFlow-AI) · [Architecture and five diagrams](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Test report](docs/TEST_REPORT.md) · [Benchmarks](docs/BENCHMARKS.md) · [Demo script](docs/DEMO_SCRIPT.md) · [AI disclosure](docs/AI_DISCLOSURE.md)
+
+**Release status** — Local and Docker workflows passed, including file recovery after a container restart. A hosted HTTPS endpoint remains unverified. The [verification run](https://github.com/dinesh2007m/HackFlow-AI/actions/runs/49499403925) includes a clean checkout, browser tests, public source comparison and dependency audit.
+
 ## Judge walkthrough
 
 Choose **Explore a demo workspace** for isolated fictional data. In My hackathons, choose **Import event → Use fictional announcement → Extract details**. Check the source, three deadlines and suggested field matches. Choose Team Meridian, save the event, and try the local practice form. Close the session and use the demo button again for a fresh copy. Use fictional information throughout.
@@ -15,6 +19,12 @@ Choose **Explore a demo workspace** for isolated fictional data. In My hackathon
 One FastAPI application serves the HTML, JavaScript and CSS interface. Domain services handle forms, tasks, event extraction, notifications and evidence. An owner-scoped SQLite store encrypts record contents and versioned files with Fernet. Python 3.12 was used for testing. Install Tesseract with English data for image OCR. No paid provider or API key is needed.
 
 A local TF-IDF nearest-neighbour model compares field labels with hand-authored examples. Match scores are text similarity, never a measured probability of correctness. Setting `HACKFLOW_MATCHER=rules` disables model suggestions. Workspace questions use deterministic record queries. Optional Ollama summaries require consent. OpenAI Codex assisted with engineering, testing and documentation.
+
+## System and database setup
+
+Use Python 3.12, pip and a current desktop browser. Clone the repository or extract a source archive. The optional companion requires a Chromium browser with permission to load an unpacked extension. Use a writable directory with room for the SQLite database, encrypted files and backups.
+
+Copy `.env.example` to `.env` for local overrides. Keep the default loopback host for local testing. The default local web address is http://127.0.0.1:8000. Running `python -m hackflow.init_db` initializes the database and key without starting the server. Normal startup performs the same work. Back up an existing instance and its key together before migration. An existing encrypted store without the matching key will fail closed.
 
 ## Start on Windows
 
@@ -89,6 +99,33 @@ Google lists get and list operations for respondent responses and documents the 
 
 Use the existing service only. Point it to the root of the main branch, the Dockerfile and railway.toml. Clear obsolete build and start overrides. Attach the existing persistent volume at /data. Take a backup of any existing database and matching key before an upgrade. Configure HACKFLOW_DATA=/data, HACKFLOW_SECURE_COOKIE=1 and HACKFLOW_ALLOWED_HOSTS as the public hostname without scheme or path. Railway supplies PORT. The application checks the mount variable before opening SQLite. Use one replica and /healthz. Test signup, login, document persistence and restart through HTTPS before sharing a public URL.
 
+The Dockerfile starts one worker, mounts the application's data directory at runtime and binds to the supplied PORT. Do not use the retired bootstrap loader. The old repository contained a base64 archive instead of a directly importable package. A historical Procfile referenced `hackflow.app` before that package existed in the root tree. Those are verified packaging defects. The original Railpack preparation log was inaccessible, so the exact cause of that earlier build failure remains undetermined.
+
+A local container rehearsal uses a named development volume. The following command creates or reuses that volume.
+
+```sh
+docker build -t hackflow-local .
+docker run --rm -p 127.0.0.1:8000:8000 -v hackflow-development:/data hackflow-local
+```
+
+On Railway, the managed volume must be present before startup. Keep its existing key, check the host configuration, set one replica and leave SMTP and Ollama unset for the demonstration. If a previous volume contains an application database at a different path, snapshot it first and migrate the matching database and key as a pair. Do not point a release at a new empty store while older records remain elsewhere.
+
+## API overview
+
+| Route group | Use |
+| --- | --- |
+| `GET /healthz` | Unauthenticated readiness check with no account data |
+| `POST /api/auth/{signup,login,demo,logout,delete}` | Workspace access and session lifecycle |
+| `GET /api/state` | Account snapshot, reminder information and CSRF value |
+| `/api/records/{kind}` | Create records or update and delete a specific ID with its revision |
+| `POST /api/import/{event,file,teams}` | Review an event or import consented team records |
+| `/api/forms` | Inspect, prepare, preview, approve, obtain a handoff packet, capture, mark failure or verify |
+| `/api/tasks`, `/api/documents` | Snooze, dismiss, save, review and retrieve owner-scoped versions |
+| `/api/assistant`, `/api/draft` | Query saved records and prepare text for review |
+| `/api/export`, `/api/backup`, `/api/restore` | Reports, team transfer and passphrase-protected recovery |
+
+Mutations require `X-HackFlow: 1`. Authenticated mutations also need the session cookie and `X-CSRF` value. The browser client sends these automatically. Per-account data must never be placed in shared logs.
+
 ## Tests
 
 Run the backend tests in the activated environment.
@@ -106,3 +143,20 @@ python tests/browser_smoke.py
 ```
 
 The backend suite covers sign-in, account isolation, profile and team changes, import and OCR, deadlines, field mappings, multi-section handoffs, receipt checks, concurrent duplicate prevention, reminder delivery, file versions, certificate review, reports and encrypted backup/restore. All tests use fictional data. Google read verification and SMTP delivery use test doubles. Live institutional accounts, live email delivery and hosted multi-user deployment require separate integration testing.
+
+For a reproducible walkthrough and additional evidence, run the following from the repository root after installing the test requirements.
+
+```sh
+python scripts/judge_walkthrough.py
+python scripts/evaluate_labels.py
+python scripts/benchmark.py benchmark-local.json
+python scripts/check_sources.py
+```
+
+## Measured performance
+
+The synthetic local run recorded 332 operations. The workspace API took 48.019 ms at p50 and 52.836 ms at p95. A signed-in dashboard reload took 267.208 ms at p95. Seven in-memory question matches took 1.007 ms at p50. The [raw samples](docs/benchmark-results.json) include the dataset size and platform. These results describe local execution only.
+
+## Release boundaries
+
+The integrated service targets one host and one writer. The companion fills supported visible fields and leaves the final click to the student. College decisions are tracked manually. Independent external verification depends on authorized Google read access. Automatic account recovery, verified emails, distributed throttling and multi-replica operation are outside this prototype. Read the [risk review](docs/SECURITY.md) before handling real student records.

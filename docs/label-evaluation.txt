@@ -1,0 +1,28 @@
+form | Your course specialisation | profile.department | profile.department | 71
+form | Your university roll code | profile.register | profile.register | 91
+form | Official campus email address | profile.collegeEmail | profile.collegeEmail | 81
+form | Your group title | team.name | team.name | 84
+form | Competition title | event.name | event.name | 70
+form | Host organisation | event.organizer | event.organizer | 75
+form | Degree discipline | profile.department | abstain | 0
+form | Name of your university | profile.college | abstain | 0
+form | Your field of study | profile.department | profile.department | 89
+form | Applicant full legal name | profile.name | profile.name | 85
+form | Project nickname | none | abstain | 0
+form | Travel reimbursement amount | none | abstain | 0
+form | Project abstract | none | abstain | 0
+form | Food preference | none | abstain | 0
+event | How submissions are scored | judging | judging | 59
+event | Files to be submitted | requirements | requirements | 66
+event | Eligible participants only | eligibility | eligibility | 87
+event | Members in each group | teamSize | teamSize | 57
+event | Organizing institution | organizer | organizer | 83
+event | Winning reward | prizes | prizes | 88
+event | Your reporting location | venue | abstain | 0
+event | Allowed team members | teamSize | teamSize | 60
+event | Volunteer information | none | abstain | 0
+event | Accommodation arrangements | none | abstain | 0
+event | Official announcement | none | abstain | 0
+event | Code of conduct | none | abstain | 0
+Mapped examples 18 correct 15 abstained 3 wrong 0
+Out-of-scope examples 8 abstained 8
