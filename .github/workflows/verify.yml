@@ -38,11 +38,7 @@ jobs:
           set -eu
           docker volume create judge-data
           docker run -d --name workspace -p 127.0.0.1:8111:8000 -v judge-data:/data hackflow-test
-          curl --fail --retry 8 --retry-connrefused --retry-delay 2 http://127.0.0.1:8111/healthz
-          curl -fsS -c "$RUNNER_TEMP/demo-cookie" -X POST -H 'X-HackFlow: 1' http://127.0.0.1:8111/api/auth/demo -o /dev/null
-          docker restart workspace
-          curl --fail --retry 8 --retry-connrefused --retry-delay 2 http://127.0.0.1:8111/healthz
-          curl -fsS -b "$RUNNER_TEMP/demo-cookie" http://127.0.0.1:8111/api/state | python -c 'import json,sys; s=json.load(sys.stdin); assert s["documents"][0]["version"]==1 and s["isDemo"]'
+          python scripts/verify_container.py || { docker logs --tail 45 workspace; exit 1; }
           docker rm -f workspace
           docker volume rm judge-data
       - name: Audit resolved application dependencies
