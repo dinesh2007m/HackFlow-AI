@@ -1,6 +1,20 @@
 # HackFlow AI
 
-HackFlow is a private, local web app for students managing hackathons, teammates, deadlines, internal forms, college approvals and participation evidence. The core runs without API keys. It uses a FastAPI backend, SQLite and a browser interface served from the same process.
+**TEAM TECH · ActTrident AI Hackathon 2026 · Round 2 · Open Innovation**
+
+A student who registers for a hackathon may still need a college form, permission, proof and several round submissions. HackFlow keeps this work in one event record. It reuses a consented team roster and tracks the difference between a proposed answer, a handoff, a receipt and independent verification.
+
+DINESH M (team leader), SAKTHIVEL V and Gowtham J · Bannari Amman Institute of Technology
+
+## Judge walkthrough
+
+Choose **Explore a demo workspace** for isolated fictional data. In My hackathons, choose **Import event → Use fictional announcement → Extract details**. Check the source, three deadlines and suggested field matches. Choose Team Meridian, save the event, and try the local practice form. Close the session and use the demo button again for a fresh copy. Use fictional information throughout.
+
+## Implementation
+
+One FastAPI application serves the HTML, JavaScript and CSS interface. Domain services handle forms, tasks, event extraction, notifications and evidence. An owner-scoped SQLite store encrypts record contents and versioned files with Fernet. Python 3.12 was used for testing. Install Tesseract with English data for image OCR. No paid provider or API key is needed.
+
+A local TF-IDF nearest-neighbour model compares field labels with hand-authored examples. Match scores are text similarity, never a measured probability of correctness. Setting `HACKFLOW_MATCHER=rules` disables model suggestions. Workspace questions use deterministic record queries. Optional Ollama summaries require consent. OpenAI Codex assisted with engineering, testing and documentation.
 
 ## Start on Windows
 
@@ -70,6 +84,10 @@ Google lists get and list operations for respondent responses and documents the 
 - **Optional local AI.** Set HACKFLOW_OLLAMA_MODEL to an installed model in a local Ollama service. The summary button asks permission to send event names, statuses, task titles and deadlines to the loopback service. Regular workspace questions use saved records and work offline while the app is running.
 - **Persistence.** The instance directory contains SQLite data and the local encryption key. Personal records and file contents are encrypted. The local account email and operational database metadata are readable to the system owner. Keep that directory private. Use **Settings → Download backup** for a passphrase-protected portable copy. Restore into an empty account. Preserve the passphrase. The demo uses a separate temporary account.
 - **Operation.** The default is a single-computer deployment. Internet-facing use requires a separately configured HTTPS reverse proxy, trusted hosts, secure cookies, operator backups and operational testing. The project includes the configuration template and an idempotent initialization command, `python -m hackflow.init_db`.
+
+## Railway deployment
+
+Use the existing service only. Point it to the root of the main branch, the Dockerfile and railway.toml. Clear obsolete build and start overrides. Attach the existing persistent volume at /data. Take a backup of any existing database and matching key before an upgrade. Configure HACKFLOW_DATA=/data, HACKFLOW_SECURE_COOKIE=1 and HACKFLOW_ALLOWED_HOSTS as the public hostname without scheme or path. Railway supplies PORT. The application checks the mount variable before opening SQLite. Use one replica and /healthz. Test signup, login, document persistence and restart through HTTPS before sharing a public URL.
 
 ## Tests
 

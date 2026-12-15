@@ -1,0 +1,43 @@
+name: Verify HackFlow
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', 'README.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check anonymous source access
+        run: curl --fail --silent --show-error https://raw.githubusercontent.com/dinesh2007m/HackFlow-AI/main/hackflow/app.py | grep -q 'def create_app'
+      - run: python scripts/check_sources.py
+      - run: python -m pip install -r requirements-test.txt
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+      - run: python -m unittest discover -s tests -v
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/browser_smoke.py
+      - run: python scripts/judge_walkthrough.py
+      - run: docker build -t hackflow-test .
+      - name: Check HTTP and volume restart
+        run: |
+          set -eu
+          docker volume create judge-data
+          docker run -d --name workspace -p 127.0.0.1:8111:8000 -v judge-data:/data hackflow-test
+          curl --fail --retry 8 --retry-connrefused --retry-delay 2 http://127.0.0.1:8111/healthz
+          curl -fsS -c "$RUNNER_TEMP/demo-cookie" -X POST -H 'X-HackFlow: 1' http://127.0.0.1:8111/api/auth/demo -o /dev/null
+          docker restart workspace
+          curl --fail --retry 8 --retry-connrefused --retry-delay 2 http://127.0.0.1:8111/healthz
+          curl -fsS -b "$RUNNER_TEMP/demo-cookie" http://127.0.0.1:8111/api/state | python -c 'import json,sys; s=json.load(sys.stdin); assert s["documents"][0]["version"]==1 and s["isDemo"]'
+          docker rm -f workspace
+          docker volume rm judge-data
+      - name: Audit resolved application dependencies
+        run: pipx run pip-audit -r requirements.txt

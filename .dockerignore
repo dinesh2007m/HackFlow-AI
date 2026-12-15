@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!requirements.txt
+!scripts/
+!scripts/start.sh
+!hackflow/
+!hackflow/*.py
+!hackflow/schema.sql
+!hackflow/static/
+!hackflow/static/*.js
+!hackflow/static/*.html
+!hackflow/static/*.css
+!hackflow/static/*.svg
+**/__pycache__/
+**/*.pyc

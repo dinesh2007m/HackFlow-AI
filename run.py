@@ -10,8 +10,8 @@ import uvicorn
 
 if __name__ == "__main__":
     load_dotenv(Path(__file__).with_name(".env"))
-    host=os.getenv("HACKFLOW_HOST","127.0.0.1")
-    port=int(os.getenv("HACKFLOW_PORT","8000"))
+    host=os.getenv("HACKFLOW_HOST","0.0.0.0" if os.getenv("PORT") else "127.0.0.1")
+    port=int(os.getenv("PORT") or os.getenv("HACKFLOW_PORT","8000"))
     if "--open" in sys.argv:
         def open_when_ready():
             url=f"http://127.0.0.1:{port}/"
