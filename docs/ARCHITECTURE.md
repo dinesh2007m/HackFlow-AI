@@ -129,7 +129,7 @@ flowchart TD
   API -->|User initiated| Backup[Encrypted portable backup]
 ```
 
-This is the intended deployment topology. A hosted release needs a real domain, correct mount and restart verification. The image contains English OCR and drops privileges before serving traffic. The integrated process works without SMTP or an external model. The optional worker belongs only on a trusted installation with the same store and configured SMTP. Browser notifications need both permission and an open app.
+This topology was deployed to [Railway](https://hackflow-ai-production-caed056c.up.railway.app) with one replica and a 500 MB volume at /data. The live restart check recovered both the encrypted document and saved event. See [the verification record](LIVE_VERIFICATION.md). The image contains English OCR and drops privileges before serving traffic. The integrated process works without SMTP or an external model. The optional worker belongs only on a trusted installation with the same store and configured SMTP. Browser notifications need both permission and an open app.
 
 ## Implementation choices
 

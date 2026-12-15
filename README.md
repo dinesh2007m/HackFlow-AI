@@ -6,9 +6,9 @@ A student who registers for a hackathon may still need a college form, permissio
 
 DINESH M (team leader), SAKTHIVEL V and Gowtham J · Bannari Amman Institute of Technology
 
-[Public source](https://github.com/dinesh2007m/HackFlow-AI) · [Architecture and five diagrams](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Test report](docs/TEST_REPORT.md) · [Benchmarks](docs/BENCHMARKS.md) · [Demo script](docs/DEMO_SCRIPT.md) · [AI disclosure](docs/AI_DISCLOSURE.md)
+[Open the live app](https://hackflow-ai-production-caed056c.up.railway.app) · [Watch or download the 4:30 demo](https://raw.githubusercontent.com/dinesh2007m/HackFlow-AI/main/docs/HackFlow-AI-Demo.mp4) · [Public source](https://github.com/dinesh2007m/HackFlow-AI) · [Architecture and five diagrams](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Test report](docs/TEST_REPORT.md) · [Benchmarks](docs/BENCHMARKS.md) · [Demo script](docs/DEMO_SCRIPT.md) · [AI disclosure](docs/AI_DISCLOSURE.md)
 
-**Release status** — Local and Docker workflows passed, including file recovery after a container restart. A hosted HTTPS endpoint remains unverified. The [verification run](https://github.com/dinesh2007m/HackFlow-AI/actions/runs/49499403925) includes a clean checkout, browser tests, public source comparison and dependency audit.
+**Release status** — Local and Docker workflows passed, including file recovery after a container restart. The [public HTTPS service](https://hackflow-ai-production-caed056c.up.railway.app) passed signup, event import, restart recovery, fresh login and a private practice submission. See [live evidence](docs/LIVE_VERIFICATION.md). The [verification run](https://github.com/dinesh2007m/HackFlow-AI/actions/runs/49499403925) includes a clean checkout, browser tests, public source comparison and dependency audit.
 
 ## Judge walkthrough
 
@@ -97,9 +97,9 @@ Google lists get and list operations for respondent responses and documents the 
 
 ## Railway deployment
 
-Use the existing service only. Point it to the root of the main branch, the Dockerfile and railway.toml. Clear obsolete build and start overrides. Attach the existing persistent volume at /data. Take a backup of any existing database and matching key before an upgrade. Configure HACKFLOW_DATA=/data, HACKFLOW_SECURE_COOKIE=1 and HACKFLOW_ALLOWED_HOSTS as the public hostname without scheme or path. Railway supplies PORT. The application checks the mount variable before opening SQLite. Use one replica and /healthz. Test signup, login, document persistence and restart through HTTPS before sharing a public URL.
+The demo runs on a single replacement Railway service pinned to [the verified runtime](https://github.com/dinesh2007m/HackFlow-AI/commit/2f690d28f1ee49dfb86fd0142817032ec9965394). Later documentation and media commits do not change that runtime. For a future update, reconnect the same service to a tested commit and retain its volume. Point it to the root of the main branch, the Dockerfile and railway.toml. Clear obsolete build and start overrides. Attach the existing persistent volume at /data. Take a backup of any existing database and matching key before an upgrade. Configure HACKFLOW_DATA=/data, HACKFLOW_SECURE_COOKIE=1 and HACKFLOW_ALLOWED_HOSTS as the public hostname without scheme or path. Railway supplies PORT. The application checks the mount variable before opening SQLite. Use one replica and /healthz. Test signup, login, document persistence and restart through HTTPS before sharing a public URL.
 
-The Dockerfile starts one worker, mounts the application's data directory at runtime and binds to the supplied PORT. Do not use the retired bootstrap loader. The old repository contained a base64 archive instead of a directly importable package. A historical Procfile referenced `hackflow.app` before that package existed in the root tree. Those are verified packaging defects. The original Railpack preparation log was inaccessible, so the exact cause of that earlier build failure remains undetermined.
+Railway mounts the data directory at runtime. The Docker entrypoint starts one worker and binds to PORT. Do not use the retired bootstrap loader. The old repository contained a base64 archive instead of a directly importable package. A historical Procfile referenced `hackflow.app` before that package existed in the root tree. Those are verified packaging defects. The original Railpack preparation log was inaccessible, so the exact cause of that earlier build failure remains undetermined.
 
 A local container rehearsal uses a named development volume. The following command creates or reuses that volume.
 
@@ -134,7 +134,7 @@ Run the backend tests in the activated environment.
 python -m unittest discover -s tests -v
 ```
 
-For the additional desktop/mobile Chromium and companion fixture test, run the following. It starts and stops an isolated test server and intercepts external URLs.
+For the additional desktop and mobile Chromium and companion fixture test, run the following. It starts and stops an isolated test server and intercepts external URLs.
 
 ```bash
 python -m pip install -r requirements-test.txt
@@ -142,7 +142,7 @@ python -m playwright install chromium
 python tests/browser_smoke.py
 ```
 
-The backend suite covers sign-in, account isolation, profile and team changes, import and OCR, deadlines, field mappings, multi-section handoffs, receipt checks, concurrent duplicate prevention, reminder delivery, file versions, certificate review, reports and encrypted backup/restore. All tests use fictional data. Google read verification and SMTP delivery use test doubles. Live institutional accounts, live email delivery and hosted multi-user deployment require separate integration testing.
+The backend suite covers sign-in, account isolation, profile and team changes, import and OCR, deadlines, field mappings, multi-section handoffs, receipt checks, concurrent duplicate prevention, reminder delivery, file versions, certificate review, reports and encrypted backup/restore. All tests use fictional data. Google read verification and SMTP delivery use test doubles. Live institutional accounts, email delivery and load with many simultaneous users require separate testing.
 
 For a reproducible walkthrough and additional evidence, run the following from the repository root after installing the test requirements.
 

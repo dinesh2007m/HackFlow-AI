@@ -23,6 +23,8 @@ private/
 *.zip
 *.b64
 *.mp4
+!docs/HackFlow-AI-Demo.mp4
+benchmark-local.json
 *.webm
 *.png
 *.jpg

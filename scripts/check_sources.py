@@ -1,5 +1,5 @@
 """Conservative, offline pre-publication review of intended source files and supplied history."""
-import base64,io,re,sys,zipfile
+import base64,hashlib,io,re,sys,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 deny=re.compile(r"(?i)(?:^|/)(?:uploads?|backups?|private|instance|\.venv|data|logs)/|(?:^|/)\.env(?:$|\.(?!example$))|\.(?:key|db|sqlite3?|log|hfb|pem|crt|p12|zip|b64|pdf|png|jpg|jpeg|webp|csv|mp4|pptx|docx|xlsx|eml)$")
@@ -7,6 +7,9 @@ secret=re.compile(r"(?i)-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|(?:gh[
 mail=re.compile(r"(?i)\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b")
 issues=[]
 def scan(name,data):
+    # Permit only this reviewed fictional walkthrough. All other video files remain blocked.
+    if name=="docs/HackFlow-AI-Demo.mp4" and hashlib.sha256(data).hexdigest()=="694785dc5f1618f79671157ab4b39b1ba758a98dc5684d00715e067586c8f4c9":
+        return
     if deny.search(name) or b"\0" in data:
         issues.append((name,"unexpected private or binary file"))
         return
